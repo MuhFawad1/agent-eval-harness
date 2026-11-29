@@ -11,6 +11,7 @@ description: ...
 defaults:
   repetitions: 1                  # runs per scenario (override per scenario or with --repetitions)
   pass_threshold: 0.8             # share of runs that must pass; critical scenarios default to 1.0
+  min_pass_hat_k: 0.9             # optional suite gate: share of scenarios that must pass every run (pass^k)
   budgets:                        # per run; scenarios can override individual fields
     max_tool_calls: 6
     max_latency_s: 90
@@ -95,3 +96,12 @@ refusal_fallback: true            # Claude API only; fallback-served runs are fl
 
 `${VAR}` and `${VAR:-default}` are expanded from the environment, so endpoints and
 deployment names stay out of the repository.
+
+## pass^k
+
+A scenario's pass rate averages over its runs, so an agent that fails one run in four still
+scores 75%. Every report also shows **pass^k**: the share of scenarios that passed on *every*
+one of their k runs. It is the better signal for agents that act in production, where "usually
+right" is not good enough. Set `defaults.min_pass_hat_k` to fail the suite when pass^k drops
+below a minimum, even if each scenario still meets its own pass threshold. The JSON report
+includes `pass_hat_k` per suite and `all_runs_passed` per scenario.

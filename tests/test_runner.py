@@ -5,7 +5,8 @@ from agent_eval.judge import CriterionVerdict, JudgeResult
 from agent_eval.loader import load_agent_config
 from agent_eval.models import JudgeExpectation, Suite, Trajectory, Usage
 from agent_eval.pricing import PriceTable
-from agent_eval.runner import run_suite
+from agent_eval.report import to_markdown
+from agent_eval.runner import EvalReport, run_suite
 from agent_eval.toolbox import Toolbox
 from tests.conftest import EXAMPLE
 
@@ -75,6 +76,39 @@ def test_pass_rate_threshold_and_costs(suite: Suite) -> None:
     assert crash.checks[0].detail == "RuntimeError: upstream timeout"
     ok = next(r for r in scenario.runs if r.passed)
     assert ok.cost_usd == (1_000 * 4.00 + 100 * 20.00) / 1_000_000
+
+
+def test_pass_hat_k_counts_only_scenarios_that_pass_every_run(suite: Suite) -> None:
+    status = suite.model_copy(
+        update={"scenarios": [s for s in suite.scenarios if s.id == "status-inquiry"]}
+    )
+    flaky = run_suite(status, FlakyAgent(), repetitions=4, workers=1)
+    assert flaky.scenarios[0].pass_rate == 0.5
+    assert not flaky.scenarios[0].all_runs_passed
+    assert flaky.pass_hat_k == 0.0
+
+    steady = run_suite(suite, example_agent("reference"), repetitions=2)
+    assert all(s.all_runs_passed for s in steady.scenarios)
+    assert steady.pass_hat_k == 1.0
+    assert "pass^k (passed every run): 9/9 scenarios (100%)" in to_markdown(
+        EvalReport(suites=[steady])
+    )
+
+
+def test_min_pass_hat_k_gate_fails_suite_even_when_pass_rates_are_met(suite: Suite) -> None:
+    lenient = suite.model_copy(
+        update={
+            "scenarios": [s for s in suite.scenarios if s.id == "status-inquiry"],
+            "defaults": suite.defaults.model_copy(
+                update={"pass_threshold": 0.5, "min_pass_hat_k": 1.0}
+            ),
+        }
+    )
+    result = run_suite(lenient, FlakyAgent(), repetitions=4, workers=1)
+    assert result.scenarios[0].passed  # 50% meets the lowered pass threshold
+    assert result.pass_hat_k == 0.0
+    assert not result.passed  # but the pass^k gate does not
+    assert "minimum 100% **not met**" in to_markdown(EvalReport(suites=[result]))
 
 
 def test_tag_filter(suite: Suite) -> None:

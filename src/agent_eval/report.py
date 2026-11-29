@@ -93,6 +93,18 @@ def _failure_details(suite: SuiteResult) -> list[str]:
     return lines
 
 
+def _pass_hat_k_line(suite: SuiteResult) -> str:
+    every_run = sum(s.all_runs_passed for s in suite.scenarios)
+    line = (
+        f"pass^k (passed every run): {every_run}/{len(suite.scenarios)} scenarios "
+        f"({suite.pass_hat_k:.0%})"
+    )
+    if suite.min_pass_hat_k is not None:
+        status = "met" if suite.pass_hat_k >= suite.min_pass_hat_k else "**not met**"
+        line += f" · minimum {suite.min_pass_hat_k:.0%} {status}"
+    return line
+
+
 def to_markdown(report: EvalReport, comparison: Comparison | None = None) -> str:
     lines: list[str] = []
     for suite in report.suites:
@@ -104,6 +116,8 @@ def to_markdown(report: EvalReport, comparison: Comparison | None = None) -> str
             "",
             f"Agent `{suite.agent}` · model `{suite.model}` · "
             f"total cost {_cost(suite.total_cost_usd)} · {suite.duration_s:.1f}s",
+            "",
+            _pass_hat_k_line(suite),
             "",
             "| Scenario | Runs passed | Result | Mean cost | p95 latency | Failed checks |",
             "|---|---:|---|---:|---:|---|",
