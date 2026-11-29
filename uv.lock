@@ -53,7 +53,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "agent-eval-harness", extras = ["anthropic", "openai", "otel"], marker = "extra == 'all'" },
-    { name = "anthropic", extras = ["vertex", "bedrock"], marker = "extra == 'anthropic'", specifier = ">=2.0" },
+    { name = "anthropic", extras = ["vertex", "bedrock"], marker = "extra == 'anthropic'", specifier = ">=2.14.0" },
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "openai", marker = "extra == 'openai'", specifier = ">=1.50" },
     { name = "opentelemetry-api", specifier = ">=1.27" },
@@ -67,7 +67,7 @@ provides-extras = ["anthropic", "openai", "otel", "all"]
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "anthropic", extras = ["vertex", "bedrock"], specifier = ">=2.0" },
+    { name = "anthropic", extras = ["vertex", "bedrock"], specifier = ">=2.14.0" },
     { name = "mypy", specifier = ">=1.11" },
     { name = "openai", specifier = ">=1.50" },
     { name = "opentelemetry-sdk", specifier = ">=1.27" },
