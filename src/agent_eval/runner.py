@@ -54,6 +54,12 @@ class ScenarioResult(BaseModel):
 
     @computed_field  # type: ignore[prop-decorator]
     @property
+    def all_runs_passed(self) -> bool:
+        """Every repetition passed: the per-scenario term of pass^k."""
+        return all(r.passed for r in self.runs)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
     def mean_cost_usd(self) -> float | None:
         costs = [r.cost_usd for r in self.runs if r.cost_usd is not None]
         return statistics.fmean(costs) if costs else None
@@ -83,11 +89,25 @@ class SuiteResult(BaseModel):
     started_at: str
     duration_s: float
     scenarios: list[ScenarioResult]
+    min_pass_hat_k: float | None = None
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def pass_hat_k(self) -> float:
+        """Share of scenarios that passed on every one of their k runs (pass^k).
+
+        A pass rate averages over runs, so an agent that fails one run in four still scores 75%.
+        pass^k only counts scenarios the agent gets right every time, which is what production needs.
+        """
+        if not self.scenarios:
+            return 1.0
+        return sum(s.all_runs_passed for s in self.scenarios) / len(self.scenarios)
 
     @computed_field  # type: ignore[prop-decorator]
     @property
     def passed(self) -> bool:
-        return all(s.passed for s in self.scenarios)
+        gate_ok = self.min_pass_hat_k is None or self.pass_hat_k >= self.min_pass_hat_k
+        return gate_ok and all(s.passed for s in self.scenarios)
 
     @computed_field  # type: ignore[prop-decorator]
     @property
@@ -223,4 +243,5 @@ def run_suite(
         started_at=started_at,
         duration_s=round(time.perf_counter() - started, 3),
         scenarios=results,
+        min_pass_hat_k=suite.defaults.min_pass_hat_k,
     )

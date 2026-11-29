@@ -97,6 +97,8 @@ class Scenario(_Strict):
 class Defaults(_Strict):
     repetitions: int = Field(default=1, ge=1)
     pass_threshold: float = Field(default=1.0, ge=0.0, le=1.0)
+    # Optional suite gate on pass^k: the share of scenarios that must pass every repetition.
+    min_pass_hat_k: float | None = Field(default=None, ge=0.0, le=1.0)
     budgets: Budgets = Field(default_factory=Budgets)
 
 
