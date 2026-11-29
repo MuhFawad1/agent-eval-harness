@@ -1,0 +1,14 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+  - repo: local
+    hooks:
+      - id: validate-suites
+        name: validate agent-eval suites
+        entry: uv run agent-eval validate
+        language: system
+        files: ^examples/.*/suites/.*\.ya?ml$
