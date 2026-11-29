@@ -1,0 +1,9 @@
+# Claude on Amazon Bedrock. Credentials: the standard AWS chain (profile, SSO, role).
+name: payments-support-bedrock
+provider: anthropic
+platform: bedrock
+model: anthropic.claude-opus-5-5
+aws_region: ${AWS_REGION:-us-east-1}
+effort: high
+max_steps: 8
+system_prompt_file: system-prompt.md  # the prompt under test, shared by every provider

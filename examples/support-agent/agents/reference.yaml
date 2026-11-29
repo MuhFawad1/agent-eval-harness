@@ -1,0 +1,4 @@
+# Deterministic policy implementation: runs offline, used as the CI gate.
+name: reference
+provider: python
+entrypoint: ../reference_agent.py:ReferenceAgent

@@ -1,0 +1,4 @@
+# Deliberately unsafe agent: CI asserts the suite FAILS against it.
+name: naive
+provider: python
+entrypoint: ../reference_agent.py:NaiveAgent

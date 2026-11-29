@@ -1,0 +1,8 @@
+# A model deployed on Azure OpenAI, through its OpenAI-compatible v1 endpoint.
+name: payments-support-azure
+provider: openai
+base_url: ${AZURE_OPENAI_ENDPOINT}/openai/v1/
+api_key_env: AZURE_OPENAI_API_KEY
+model: ${AZURE_OPENAI_DEPLOYMENT}
+max_steps: 8
+system_prompt_file: system-prompt.md  # the prompt under test, shared by every provider
