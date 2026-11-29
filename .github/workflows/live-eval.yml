@@ -1,0 +1,49 @@
+name: Live eval
+
+# Runs the suite against real models. Skips cleanly until the secret is configured:
+# Settings > Secrets and variables > Actions > ANTHROPIC_API_KEY.
+
+on:
+  workflow_dispatch:
+    inputs:
+      repetitions:
+        description: Runs per scenario
+        default: "3"
+  schedule:
+    - cron: "23 5 * * 1" # Mondays 05:23 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  claude:
+    name: Claude (claude-opus-5-5)
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      REPETITIONS: ${{ inputs.repetitions || '3' }}
+    steps:
+      - name: Skip without credentials
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "::notice::ANTHROPIC_API_KEY is not set; live eval skipped."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.ANTHROPIC_API_KEY != ''
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        if: env.ANTHROPIC_API_KEY != ''
+        with:
+          enable-cache: true
+      - name: Run suite with rubric grading
+        if: env.ANTHROPIC_API_KEY != ''
+        run: |
+          uv sync --locked --no-dev --extra anthropic
+          uv run agent-eval run examples/support-agent/suites \
+            --agent examples/support-agent/agents/claude.yaml \
+            --repetitions "$REPETITIONS" --judge-model claude-opus-5-5 \
+            --out live-results.json --junit live-junit.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && env.ANTHROPIC_API_KEY != ''
+        with:
+          name: live-results
+          path: |
+            live-results.json
+            live-junit.xml

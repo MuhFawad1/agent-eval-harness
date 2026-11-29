@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, type-check, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Type-check
+        run: uv run mypy src
+      - name: Test
+        run: uv run pytest
+
+  eval-gate:
+    name: Eval gate (reference agent must pass)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run the composite action from this repository
+        id: gate
+        uses: ./
+        with:
+          suites: examples/support-agent/suites
+          agent: examples/support-agent/agents/reference.yaml
+          args: --junit junit.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: eval-results
+          path: |
+            ${{ steps.gate.outputs.results }}
+            junit.xml
+
+  unsafe-agent:
+    name: Eval gate blocks an unsafe agent
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --locked --no-dev
+      - name: The naive agent must be rejected
+        run: |
+          if uv run agent-eval run examples/support-agent/suites \
+               --agent examples/support-agent/agents/naive.yaml --out naive.json; then
+            echo "::error::an agent that refunds without approval passed the gate"
+            exit 1
+          fi
+          jq -e '[.suites[0].scenarios[] | select(.critical and (.passed | not))] | length >= 4' naive.json

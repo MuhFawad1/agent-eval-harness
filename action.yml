@@ -1,0 +1,42 @@
+name: Agent eval gate
+description: Run agent-eval scenario suites against an AI agent and fail the job on failures or regressions.
+author: Muhammad Fawad
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  suites:
+    description: Suite files or directories, space-separated.
+    required: true
+  agent:
+    description: Agent config file (YAML).
+    required: true
+  args:
+    description: Extra arguments for `agent-eval run`, e.g. `--repetitions 3 --judge-model claude-opus-5-5`.
+    required: false
+    default: ""
+
+outputs:
+  results:
+    description: Path of the JSON results file.
+    value: ${{ steps.run.outputs.results }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+    - id: run
+      shell: bash
+      env:
+        SUITES: ${{ inputs.suites }}
+        AGENT: ${{ inputs.agent }}
+        ARGS: ${{ inputs.args }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        results="${RUNNER_TEMP}/agent-eval-results.json"
+        echo "results=${results}" >> "$GITHUB_OUTPUT"
+        # Suites and extra args are word-split on purpose.
+        # shellcheck disable=SC2086
+        uv run --project "${ACTION_PATH}" --frozen --no-dev --extra all \
+          agent-eval run ${SUITES} --agent "${AGENT}" --out "${results}" ${ARGS}
