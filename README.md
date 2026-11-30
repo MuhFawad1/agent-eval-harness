@@ -144,6 +144,13 @@ examples/support-agent/
 action.yml          reusable GitHub Action
 ```
 
+## Used by
+
+- [databricks-llmops](https://github.com/MuhFawad1/databricks-llmops) runs its 19-question golden
+  set (policy citations, transaction tool calls, refusals) as a suite generated from the
+  project's own data. The offline agent passes 19/19, and an agent that drops citations fails
+  every policy question. `make agent-eval` runs both, and pytest enforces them in CI.
+
 ## Roadmap
 
 - Multi-turn scenarios (simulated user turns) and human-in-the-loop approval responses.
