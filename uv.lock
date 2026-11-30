@@ -8,8 +8,8 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "agent-eval-harness"
-version = "0.1.0"
+name = "agent-eval-gate"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "jsonschema" },
@@ -52,7 +52,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "agent-eval-harness", extras = ["anthropic", "openai", "otel"], marker = "extra == 'all'" },
+    { name = "agent-eval-gate", extras = ["anthropic", "openai", "otel"], marker = "extra == 'all'" },
     { name = "anthropic", extras = ["vertex", "bedrock"], marker = "extra == 'anthropic'", specifier = ">=2.0" },
     { name = "jsonschema", specifier = ">=4.23" },
     { name = "openai", marker = "extra == 'openai'", specifier = ">=1.50" },
