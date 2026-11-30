@@ -33,6 +33,19 @@ Agents under test:
 - **Any HTTP agent service** that returns its trajectory (LangGraph, Semantic Kernel, Bedrock AgentCore and so on)
 - **Python** classes, for deterministic reference agents and custom adapters
 
+## Install
+
+On PyPI the package is `agent-eval-gate`, because `agent-eval-harness` was taken. The
+command is `agent-eval` and the import is `agent_eval`.
+
+```bash
+pip install agent-eval-gate                # or: uv tool install agent-eval-gate
+pip install "agent-eval-gate[anthropic]"   # Claude on the API, Amazon Bedrock or Vertex AI
+```
+
+Releases are published from GitHub Actions with trusted publishing, so no PyPI token is
+stored anywhere, and every file carries a signed attestation of the workflow that built it.
+
 ## Quickstart
 
 ```bash

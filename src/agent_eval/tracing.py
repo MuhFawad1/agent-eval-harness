@@ -30,7 +30,7 @@ def configure_otlp(endpoint: str, service_name: str = "agent-eval") -> None:
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import BatchSpanProcessor
     except ImportError as exc:  # pragma: no cover - depends on optional extra
-        raise RuntimeError("install agent-eval-harness[otel] to export traces") from exc
+        raise RuntimeError("install agent-eval-gate[otel] to export traces") from exc
 
     provider = TracerProvider(resource=Resource.create({"service.name": service_name}))
     exporter = OTLPSpanExporter(endpoint=f"{endpoint.rstrip('/')}/v1/traces")
