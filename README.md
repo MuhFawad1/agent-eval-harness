@@ -1,6 +1,7 @@
 # agent-eval-harness
 
 [![CI](https://github.com/MuhFawad1/agent-eval-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/MuhFawad1/agent-eval-harness/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/agent-eval-gate)](https://pypi.org/project/agent-eval-gate/)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![Providers](https://img.shields.io/badge/providers-Claude%20API%20%7C%20Bedrock%20%7C%20Vertex%20AI%20%7C%20Azure%20OpenAI-informational)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
